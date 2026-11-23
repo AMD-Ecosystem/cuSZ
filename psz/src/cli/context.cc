@@ -36,6 +36,12 @@ const char* BACKEND_TEXT = "cuSZ";
 const char* VERSION_TEXT = "2026-09-24 (0.19)";
 const int   VERSION      = 20260924;
 
+#elif defined(PSZ_USE_HIP)
+
+const char* BACKEND_TEXT = "hipSZ";
+const char* VERSION_TEXT = "2026-09-24 (0.19)";
+const int   VERSION      = 20260924;
+
 #elif defined(PSZ_USE_1API)
 
 const char* BACKEND_TEXT = "dpSZ";

@@ -8,19 +8,22 @@
 #include <cstdlib>
 #include <memory>
 #include <tuple>
+#include <type_traits>
 
 namespace _ptb {
 
 // CUDA event zone: RAII ///////////////////////////////////////////////////////
 
+using _gpu_event_elem = std::remove_pointer<cudaEvent_t>::type;
+
 struct _gpu_event_deleter {
-  void operator()(CUevent_st* e) const noexcept
+  void operator()(_gpu_event_elem* e) const noexcept
   {
     if (e) cudaEventDestroy(e);
   }
 };
 
-using gpu_event = std::unique_ptr<CUevent_st, _gpu_event_deleter>;
+using gpu_event = std::unique_ptr<_gpu_event_elem, _gpu_event_deleter>;
 
 inline gpu_event make_gpu_event()
 {

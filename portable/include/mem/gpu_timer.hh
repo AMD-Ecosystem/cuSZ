@@ -2,7 +2,9 @@
 #define _PORTABLE_MEM_GPU_TIMER_HH
 
 #include <cuda_runtime.h>
+#if !defined(_PORTABLE_USE_HIP)
 #include <cupti_activity.h>
+#endif
 
 #include <atomic>
 #include <cstdint>
@@ -11,6 +13,24 @@
 #include "mem/gpu_event.hh"
 
 namespace _ptb {
+
+#if defined(_PORTABLE_USE_HIP)
+
+// ROCm has no CUPTI; the optional per-kernel profiling timer is unavailable, so
+// provide an inert stub with the same interface. It never activates, so
+// gpu_timer always falls back to the hipEvent wall-clock path.
+struct timer_cupti {
+  static inline bool active = false;
+  static void enable() {}
+  void start(cudaStream_t) {}
+  double stop_ms(cudaStream_t s)
+  {
+    cudaStreamSynchronize(s);
+    return 0.0;
+  }
+};
+
+#else
 
 struct timer_cupti {
   // CUpti_ActivityKernel* v5 onward shares the start/end layout.
@@ -69,6 +89,8 @@ struct timer_cupti {
     return kernel_ns.load() * 1e-6;
   }
 };
+
+#endif  // _PORTABLE_USE_HIP
 
 struct gpu_timer {
   timer_cuevent ev_timer;

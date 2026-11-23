@@ -44,12 +44,13 @@ void assess_quality(psz_stats* s, T* xdata, T* odata, size_t const len)
 {
   if constexpr (P == SEQ)
     cppstl::CPU_assess_quality(s, xdata, odata, len);
-  else if constexpr (P == CUDA)
+  else if constexpr (P == CUDA or P == HIP)
     cuda::GPU_assess_quality<T>(s, xdata, odata, len);
   else if constexpr (P == SYCL)
     dpcpp::GPU_assess_quality(s, xdata, odata, len);
   else
-    static_assert(P == SEQ or P == CUDA or P == SYCL, "assess_quality: unsupported backend.");
+    static_assert(
+        P == SEQ or P == CUDA or P == HIP or P == SYCL, "assess_quality: unsupported backend.");
 }
 
 }  // namespace psz::analysis
