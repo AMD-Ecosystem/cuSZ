@@ -16,16 +16,32 @@ __global__ void d_reset_bitr_decomp();
 __global__ void d_reset_drh_decomp();
 
 __global__ void d_encode_tcms(
-    const unsigned char* input, int insize, unsigned char* output, int* outsize, int* fullcarry);
+    const unsigned char* const __restrict__ input, const int insize,
+    unsigned char* const __restrict__ output, int* const __restrict__ outsize,
+    int* const __restrict__ fullcarry);
 __global__ void d_encode_rtr(
-    const unsigned char* input, int insize, unsigned char* output, int* outsize, int* fullcarry);
+    const unsigned char* const __restrict__ input, const int insize,
+    unsigned char* const __restrict__ output, int* const __restrict__ outsize,
+    int* const __restrict__ fullcarry);
 __global__ void d_encode_bitr(
-    const unsigned char* input, int insize, unsigned char* output, int* outsize, int* fullcarry);
+    const unsigned char* const __restrict__ input, const int insize,
+    unsigned char* const __restrict__ output, int* const __restrict__ outsize,
+    int* const __restrict__ fullcarry);
 __global__ void d_encode_drh(
-    const unsigned char* input, int insize, unsigned char* output, int* outsize, int* fullcarry);
+    const unsigned char* const __restrict__ input, const int insize,
+    unsigned char* const __restrict__ output, int* const __restrict__ outsize,
+    int* const __restrict__ fullcarry);
 
-__global__ void d_decode_tcms(const unsigned char* input, unsigned char* output, int* g_outsize);
-__global__ void d_decode_rtr(const unsigned char* input, unsigned char* output, int* g_outsize);
-__global__ void d_decode_bitr(const unsigned char* input, unsigned char* output, int* g_outsize);
-__global__ void d_decode_drh(const unsigned char* input, unsigned char* output, int* g_outsize);
+__global__ void d_decode_tcms(
+    const unsigned char* const __restrict__ input, unsigned char* const __restrict__ output,
+    int* const __restrict__ g_outsize);
+__global__ void d_decode_rtr(
+    const unsigned char* const __restrict__ input, unsigned char* const __restrict__ output,
+    int* const __restrict__ g_outsize);
+__global__ void d_decode_bitr(
+    const unsigned char* const __restrict__ input, unsigned char* const __restrict__ output,
+    int* const __restrict__ g_outsize);
+__global__ void d_decode_drh(
+    const unsigned char* const __restrict__ input, unsigned char* const __restrict__ output,
+    int* const __restrict__ g_outsize);
 #endif
