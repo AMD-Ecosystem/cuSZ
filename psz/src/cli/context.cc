@@ -442,7 +442,13 @@ static void psz_cli_bind(const _ptb::arg_result& args, psz_ctx* ctx)
   }
 
   if (args.get<bool>("verbose")) ctx->cli->verbose = true;
-  if (args.get<bool>("dbg")) setenv("PSZ_DBG", "1", 1);
+  if (args.get<bool>("dbg")) {
+#if defined(_WIN32)
+    _putenv_s("PSZ_DBG", "1");
+#else
+    setenv("PSZ_DBG", "1", 1);
+#endif
+  }
   if (args.get<bool>("hfd26")) ctx->cli->use_hfd26 = true;
 
   // HFR reduce-merge pass count (--rmerge-count): 2|3|4; encode-only.
