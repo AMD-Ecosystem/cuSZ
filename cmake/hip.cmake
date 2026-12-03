@@ -45,11 +45,6 @@ target_compile_features(psz_cu_compile_settings
 target_compile_definitions(psz_cu_compile_settings
   INTERFACE
     $<$<COMPILE_LANG_AND_ID:HIP,Clang>:__STRICT_ANSI__>
-    # ROCm/TheRock amd_hip_bf16.h defines __shfl_*_sync bf16 overloads that
-    # clash with the templated forms from amd_warp_sync_functions.h on Windows;
-    # the c_cu2hip macros redirect __shfl_*_sync to __shfl_* so suppressing the
-    # bf16 overloads is safe.
-    $<$<BOOL:${WIN32}>:HIP_DISABLE_WARP_SYNC_BUILTINS>
 )
 
 # Force-include the HIP compatibility prelude (hip runtime + cooperative groups
