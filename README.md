@@ -51,6 +51,17 @@ make -j
 make install
 ```
 
+For AMD GPUs, the HIP backend builds with ROCm 7.2 onward and the same CMake. The build targets the GPUs found on the build machine; `-DCMAKE_HIP_ARCHITECTURES=".."` (e.g., `gfx942`) selects other targets.
+
+```bash
+cmake .. \
+    -DPSZ_BACKEND=HIP \
+    -DPSZ_BUILD_EXAMPLES=on \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_PREFIX_PATH=/opt/rocm
+make -j
+```
+
 [The wiki page](https://github.com/szcompressor/cuSZ/wiki/Build-and-Install) also lists the recommended GCC and Clang combinations.
 
 
