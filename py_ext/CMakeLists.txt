@@ -46,4 +46,13 @@ if(PSZ_BACKEND STREQUAL "HIP" OR PSZ_BACKEND STREQUAL "hip")
     endif()
   endif()
   install(FILES hip/_hip_runtime.py DESTINATION psz COMPONENT psz_python)
+  # hip/rocm_metadata.py labelled the wheel before CMake found ROCm.
+  string(REPLACE "." "\\." _rocm_re "${PSZ_ROCM_VERSION}")
+  if(DEFINED SKBUILD_PROJECT_VERSION_FULL AND PSZ_ROCM_VERSION
+     AND NOT SKBUILD_PROJECT_VERSION_FULL MATCHES "\\+rocm${_rocm_re}\\.")
+    message(FATAL_ERROR
+      "The wheel version ${SKBUILD_PROJECT_VERSION_FULL} names another ROCm than the "
+      "ROCm ${PSZ_ROCM_VERSION} at ${PSZ_ROCM_ROOT}; set CMAKE_PREFIX_PATH in the "
+      "environment to the ROCm root.")
+  endif()
 endif()

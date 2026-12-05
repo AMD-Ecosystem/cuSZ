@@ -1,19 +1,23 @@
 [build-system]
-requires = ["scikit-build-core>=1.0", "nanobind>=2.0"]
+requires = ["scikit-build-core>=0.11", "nanobind>=2.0"]
 build-backend = "scikit_build_core.build"
 
 [project]
 name = "psz"
-version = "0.19.1+rocm10.2.0"
 description = "High-level pSZ/cuSZ pipelines using nanobind and CuPy"
 requires-python = ">=3.9"
-dynamic = ["dependencies"]
+dynamic = ["version", "dependencies"]
 
 [tool.scikit-build]
 cmake.source-dir = ".."
 build-dir = "../build-psz_py"
 wheel.packages = ["psz"]
 editable.rebuild = false
+
+[tool.scikit-build.metadata.version]
+provider = "scikit_build_core.metadata.regex"
+input = "../cmake/package-version.json"
+regex = '"version": "(?P<value>[^"]+)"'
 
 [tool.scikit-build.metadata.dependencies]
 provider = "scikit_build_core.metadata.template"
@@ -29,14 +33,20 @@ CMAKE_DISABLE_FIND_PACKAGE_PHF = "ON"
 # PSZ_BACKEND=HIP in the environment builds the ROCm wheel: only the psz
 # package, with the cuSZ libraries linked into the extension, device code for
 # every GPU the ROCm release supports on the platform, and the ROCm runtime
-# taken from the ROCm Python packages.
+# taken from the ROCm Python packages. hip/rocm_metadata.py labels the version
+# and pins the rocm requirement with the ROCm release the build uses.
 [[tool.scikit-build.overrides]]
 if.env.PSZ_BACKEND = "^(HIP|hip)$"
 build-dir = "../build-psz_py/{wheel_tag}"
 install.components = ["psz_python"]
 wheel.license-files = ["../LICENSE"]
+experimental = true
+metadata.version = { provider = "rocm_metadata", provider-path = "hip" }
+metadata.dependencies = { provider = "rocm_metadata", provider-path = "hip", base = ["numpy"] }
+
+[[tool.scikit-build.overrides]]
+if.env.PSZ_BACKEND = "^(HIP|hip)$"
 inherit.cmake.define = "append"
-metadata.dependencies = { provider = "scikit_build_core.metadata.template", result = ["numpy", "rocm>=10.2,<10.3"] }
 cmake.define.PSZ_BACKEND = "HIP"
 cmake.define.BUILD_SHARED_LIBS = "OFF"
 cmake.define.CMAKE_POSITION_INDEPENDENT_CODE = "ON"

@@ -27,6 +27,15 @@ find_package(hiprand REQUIRED)
 find_package(rocthrust REQUIRED)
 find_package(rocprim REQUIRED)
 
+# The ROCm release this build uses, from <ROCm root>/.info/version; it names
+# the packages built from this tree.
+get_filename_component(PSZ_ROCM_ROOT "${hip_DIR}/../../.." ABSOLUTE)
+set(PSZ_ROCM_VERSION "")
+if(EXISTS "${PSZ_ROCM_ROOT}/.info/version")
+  file(STRINGS "${PSZ_ROCM_ROOT}/.info/version" _rocm_version LIMIT_COUNT 1)
+  string(REGEX MATCH "^[0-9]+\\.[0-9]+" PSZ_ROCM_VERSION "${_rocm_version}")
+endif()
+
 include(GNUInstallDirs)
 include(CTest)
 
