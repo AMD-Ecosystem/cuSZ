@@ -377,4 +377,14 @@ if(PSZ_HIP_BUNDLE_RUNTIME)
     set(PSZ_INSTALL_RPATH \"$ORIGIN/../${CMAKE_INSTALL_LIBDIR}:$ORIGIN\")
   ")
   install(SCRIPT "${CMAKE_CURRENT_SOURCE_DIR}/cmake/hip-bundle-runtime.cmake")
+  if(BUILD_TESTING AND NOT WIN32)
+    add_test(NAME hip_bundle_reinstall
+      COMMAND ${CMAKE_COMMAND}
+        -DBUILD_DIR=${CMAKE_BINARY_DIR}
+        -DPREFIX=${CMAKE_CURRENT_BINARY_DIR}/hip_bundle_reinstall
+        -DBINDIR=${CMAKE_INSTALL_BINDIR}
+        -DLIBDIR=${CMAKE_INSTALL_LIBDIR}
+        -DPSZ_ROCM_RUNTIME=$<TARGET_FILE:hip::amdhip64>
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/hip-bundle-check.cmake)
+  endif()
 endif()
