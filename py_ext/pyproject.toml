@@ -32,6 +32,7 @@ CMAKE_DISABLE_FIND_PACKAGE_PHF = "ON"
 # taken from the ROCm Python packages.
 [[tool.scikit-build.overrides]]
 if.env.PSZ_BACKEND = "^(HIP|hip)$"
+build-dir = "../build-psz_py/{wheel_tag}"
 install.components = ["psz_python"]
 wheel.license-files = ["../LICENSE"]
 inherit.cmake.define = "append"

@@ -33,8 +33,11 @@ install(TARGETS _psz_comp LIBRARY DESTINATION psz COMPONENT psz_python)
 if(PSZ_BACKEND STREQUAL "HIP" OR PSZ_BACKEND STREQUAL "hip")
   if(NOT BUILD_SHARED_LIBS)
     # The cuSZ libraries are linked in; the ROCm runtime is loaded from the
-    # ROCm Python packages by psz/_hip_runtime.py.
+    # ROCm Python packages by psz/_hip_runtime.py. The extension stays out of
+    # the source package, which the wheel copies, so that a wheel built for one
+    # Python version cannot pick up another version's extension.
     set_target_properties(_psz_comp PROPERTIES
+      LIBRARY_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}
       INSTALL_RPATH ""
       INSTALL_RPATH_USE_LINK_PATH FALSE)
     if(NOT WIN32)
