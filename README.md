@@ -62,6 +62,8 @@ cmake .. \
 make -j
 ```
 
+Prebuilt ROCm 10.2 packages of this release are attached to the [v0.19.1+rocm10.2.0 release](https://github.com/AMD-Ecosystem/cuSZ/releases/tag/v0.19.1%2Brocm10.2.0). The C++ archives (`cusz-0.19.1+rocm10.2.0-linux-x86_64.tar.xz`, `cusz-0.19.1+rocm10.2.0-windows-x86_64.zip`) hold the `make install` tree, that is the `cusz` executable, headers, libraries and CMake package files, together with the ROCm runtime they load, so `bin/cusz` runs without a ROCm installation. They cover every GPU that ROCm 10.2 supports on each OS. The same tree comes from a source build configured with `-DPSZ_HIP_BUNDLE_RUNTIME=ON`, which copies that runtime into the install prefix.
+
 [The wiki page](https://github.com/szcompressor/cuSZ/wiki/Build-and-Install) also lists the recommended GCC and Clang combinations.
 
 
@@ -69,6 +71,16 @@ make -j
 
 The `psz` pybinding (using [nanobind](https://github.com/wjakob/nanobind)) works on [CuPy](https://cupy.dev) arrays. The build-install process, `CUDAARCHS="<sm>" pip install -e py_ext --no-build-isolation` (also see [the wiki page](https://github.com/szcompressor/cuSZ/wiki/Build-and-Install#python-binding)), implicitly requires the same as the previous section in the C++ part. In addition, the sample 
  [`example/src/demo_py.ipynb`](example/src/demo_py.ipynb) walks through the basic use of the pybinding. 
+
+For AMD GPUs, the release above also carries `psz` wheels for ROCm 10.2 (Python 3.10 to 3.14, Linux and Windows x86-64). They depend on the ROCm Python packages, which come from AMD's package index:
+
+```bash
+pip install "psz==0.19.1+rocm10.2.0" \
+    --find-links https://github.com/AMD-Ecosystem/cuSZ/releases/expanded_assets/v0.19.1%2Brocm10.2.0 \
+    --extra-index-url https://stable.repo.amd.com/rocm/whl-next/
+```
+
+CuPy is not pulled in automatically; for ROCm 10.2 install `cupy-rocm-10-2`, or, until that package is published, build CuPy from source from [its ROCm 10.2 branch](https://github.com/ROCm/cupy/tree/moat-port). A wheel of this source builds with `PSZ_BACKEND=HIP pip wheel ./py_ext --no-build-isolation`, run with the ROCm compilers selected (`CC`, `CXX` and `HIPCXX` set to `amdclang`/`amdclang++`) and `CMAKE_PREFIX_PATH` set to the ROCm root.
 
 ```python
 from psz import compress_init, decompress_init
