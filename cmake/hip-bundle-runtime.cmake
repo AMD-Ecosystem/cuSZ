@@ -2,7 +2,8 @@
 # the installed executables and libraries resolve into the install tree. On
 # Linux they keep their layout below the ROCm library directory, so their own
 # $ORIGIN rpaths (rocm_sysdeps/lib) still resolve; on Windows they go beside
-# the executable.
+# the executable. The license files of the bundled ROCm components, and of the
+# ROCm headers compiled into the libraries, go to licenses/.
 
 set(_root "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}")
 get_filename_component(_rocm_dir "${PSZ_ROCM_RUNTIME}" DIRECTORY)
@@ -55,6 +56,7 @@ if(NOT WIN32)
 endif()
 
 get_filename_component(_bundle_real "${_bundle_dir}" REALPATH)
+set(_bundled "")
 foreach(_dep IN LISTS _deps)
   get_filename_component(_real "${_dep}" REALPATH)
   get_filename_component(_name "${_dep}" NAME)
@@ -87,4 +89,43 @@ foreach(_dep IN LISTS _deps)
   file(MAKE_DIRECTORY "${_dest}")
   message(STATUS "Bundling: ${_dest}/${_name}")
   file(COPY_FILE "${_real}" "${_dest}/${_name}" ONLY_IF_DIFFERENT)
+  list(APPEND _bundled "${_name}")
+endforeach()
+
+# License files: ROCm keeps them in share/doc/<component> of the ROCm root and,
+# for the runtime libraries, of the directory above the runtime's lib.
+set(_doc_dirs "${PSZ_ROCM_ROOT}/share/doc" "${_rocm_real}/../share/doc")
+set(_components ${PSZ_ROCM_HEADER_COMPONENTS})
+foreach(_name IN LISTS _bundled)
+  string(REGEX REPLACE "^lib" "" _c "${_name}")
+  string(REGEX REPLACE "(\\.so.*|\\.dll)$" "" _c "${_c}")
+  string(REGEX REPLACE "^rocm_sysdeps_" "" _c "${_c}")
+  if(_c MATCHES "^amdhip64")
+    set(_c hip)
+  elseif(_c MATCHES "^amd_comgr")
+    set(_c amd_comgr)
+  elseif(_c MATCHES "^hsa-runtime64")
+    set(_c rocr)
+  endif()
+  list(APPEND _components "${_c}")
+endforeach()
+list(REMOVE_DUPLICATES _components)
+foreach(_c IN LISTS _components)
+  set(_found FALSE)
+  foreach(_d IN LISTS _doc_dirs)
+    if(IS_DIRECTORY "${_d}/${_c}")
+      file(COPY "${_d}/${_c}" DESTINATION "${_root}/licenses")
+      set(_found TRUE)
+      break()
+    endif()
+  endforeach()
+  if(NOT _found)
+    message(WARNING "The ROCm installation has no license file for ${_c} (share/doc/${_c}).")
+  endif()
+endforeach()
+foreach(_d IN LISTS _doc_dirs)
+  if(EXISTS "${_d}/NOTICES.txt")
+    file(COPY "${_d}/NOTICES.txt" DESTINATION "${_root}/licenses")
+    break()
+  endif()
 endforeach()

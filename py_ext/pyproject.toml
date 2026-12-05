@@ -39,7 +39,7 @@ CMAKE_DISABLE_FIND_PACKAGE_PHF = "ON"
 if.env.PSZ_BACKEND = "^(HIP|hip)$"
 build-dir = "../build-psz_py/{wheel_tag}"
 install.components = ["psz_python"]
-wheel.license-files = ["../LICENSE"]
+wheel.license-files = []
 experimental = true
 metadata.version = { provider = "rocm_metadata", provider-path = "hip" }
 metadata.dependencies = { provider = "rocm_metadata", provider-path = "hip", base = ["numpy"] }

@@ -46,6 +46,14 @@ if(PSZ_BACKEND STREQUAL "HIP" OR PSZ_BACKEND STREQUAL "hip")
     endif()
   endif()
   install(FILES hip/_hip_runtime.py DESTINATION psz COMPONENT psz_python)
+  if(DEFINED SKBUILD_METADATA_DIR)
+    install(FILES ${PROJECT_SOURCE_DIR}/LICENSE
+      DESTINATION ${SKBUILD_METADATA_DIR}/licenses COMPONENT psz_python)
+    if(PSZ_ACTIVATE_LC)
+      install(FILES ${PROJECT_SOURCE_DIR}/third_party/lc/LICENSE
+        DESTINATION ${SKBUILD_METADATA_DIR}/licenses RENAME LICENSE-LC COMPONENT psz_python)
+    endif()
+  endif()
   # hip/rocm_metadata.py labelled the wheel before CMake found ROCm.
   string(REPLACE "." "\\." _rocm_re "${PSZ_ROCM_VERSION}")
   if(DEFINED SKBUILD_PROJECT_VERSION_FULL AND PSZ_ROCM_VERSION
