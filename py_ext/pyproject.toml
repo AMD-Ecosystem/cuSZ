@@ -4,7 +4,7 @@ build-backend = "scikit_build_core.build"
 
 [project]
 name = "psz"
-version = "0.19.0"
+version = "0.19.1+rocm10.2.0"
 description = "High-level pSZ/cuSZ pipelines using nanobind and CuPy"
 requires-python = ">=3.9"
 dependencies = ["numpy"]
