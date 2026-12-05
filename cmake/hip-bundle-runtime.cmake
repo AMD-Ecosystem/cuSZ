@@ -18,6 +18,15 @@ else()
   set(_search "${_root}/${PSZ_INSTALL_LIBDIR}" "${_rocm_dir}")
 endif()
 
+if(NOT WIN32)
+  # clang also records the absolute ROCm library paths of the build machine.
+  foreach(_bin IN LISTS _exes _libs)
+    if(NOT IS_SYMLINK "${_bin}")
+      file(RPATH_SET FILE "${_bin}" NEW_RPATH "${PSZ_INSTALL_RPATH}")
+    endif()
+  endforeach()
+endif()
+
 file(GET_RUNTIME_DEPENDENCIES
   EXECUTABLES ${_exes}
   LIBRARIES ${_libs}

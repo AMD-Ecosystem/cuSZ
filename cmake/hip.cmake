@@ -36,9 +36,6 @@ include(CTest)
 option(PSZ_HIP_BUNDLE_RUNTIME "copy the ROCm runtime into the install tree" OFF)
 if(PSZ_HIP_BUNDLE_RUNTIME AND NOT WIN32)
   set(CMAKE_INSTALL_RPATH "$ORIGIN/../${CMAKE_INSTALL_LIBDIR};$ORIGIN")
-  # clang otherwise records the absolute ROCm library paths as well.
-  add_link_options(
-    "$<$<OR:$<LINK_LANG_AND_ID:HIP,Clang>,$<LINK_LANG_AND_ID:CXX,Clang>>:-fno-rtlib-add-rpath>")
 endif()
 
 configure_file(
@@ -377,6 +374,7 @@ if(PSZ_HIP_BUNDLE_RUNTIME)
     set(PSZ_ROCM_RUNTIME \"$<TARGET_FILE:hip::amdhip64>\")
     set(PSZ_INSTALL_BINDIR \"${CMAKE_INSTALL_BINDIR}\")
     set(PSZ_INSTALL_LIBDIR \"${CMAKE_INSTALL_LIBDIR}\")
+    set(PSZ_INSTALL_RPATH \"$ORIGIN/../${CMAKE_INSTALL_LIBDIR}:$ORIGIN\")
   ")
   install(SCRIPT "${CMAKE_CURRENT_SOURCE_DIR}/cmake/hip-bundle-runtime.cmake")
 endif()
