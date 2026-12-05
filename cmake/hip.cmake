@@ -11,6 +11,17 @@ add_compile_definitions(
   _PORTABLE_USE_HIP
 )
 
+if(WIN32)
+  # The libraries carry no export annotations, so a DLL build exports
+  # everything. CMake's Windows-Clang module links with -fuse-ld=lld-link,
+  # which the GNU-style clang++ driver rejects as a linker name; -fuse-ld=lld
+  # selects lld-link for the MSVC target.
+  set(CMAKE_WINDOWS_EXPORT_ALL_SYMBOLS ON)
+  foreach(_lang C CXX HIP)
+    set(CMAKE_${_lang}_USING_LINKER_DEFAULT "-fuse-ld=lld")
+  endforeach()
+endif()
+
 find_package(hip REQUIRED)
 find_package(hiprand REQUIRED)
 find_package(rocthrust REQUIRED)
