@@ -30,6 +30,17 @@ find_package(rocprim REQUIRED)
 include(GNUInstallDirs)
 include(CTest)
 
+# Self-contained install tree: copy the ROCm runtime the installed binaries
+# load next to them, found through $ORIGIN-relative rpaths (on Windows the DLLs
+# go beside the executable).
+option(PSZ_HIP_BUNDLE_RUNTIME "copy the ROCm runtime into the install tree" OFF)
+if(PSZ_HIP_BUNDLE_RUNTIME AND NOT WIN32)
+  set(CMAKE_INSTALL_RPATH "$ORIGIN/../${CMAKE_INSTALL_LIBDIR};$ORIGIN")
+  # clang otherwise records the absolute ROCm library paths as well.
+  add_link_options(
+    "$<$<OR:$<LINK_LANG_AND_ID:HIP,Clang>,$<LINK_LANG_AND_ID:CXX,Clang>>:-fno-rtlib-add-rpath>")
+endif()
+
 configure_file(
   "${CMAKE_CURRENT_SOURCE_DIR}/psz/src/cusz_version.h.in"
   "${CMAKE_CURRENT_BINARY_DIR}/psz/include/cusz_version.h"
@@ -360,3 +371,12 @@ install(FILES
   "${CMAKE_CURRENT_BINARY_DIR}/psz/include/cusz_version.h"
   DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/cusz
 )
+
+if(PSZ_HIP_BUNDLE_RUNTIME)
+  install(CODE "
+    set(PSZ_ROCM_RUNTIME \"$<TARGET_FILE:hip::amdhip64>\")
+    set(PSZ_INSTALL_BINDIR \"${CMAKE_INSTALL_BINDIR}\")
+    set(PSZ_INSTALL_LIBDIR \"${CMAKE_INSTALL_LIBDIR}\")
+  ")
+  install(SCRIPT "${CMAKE_CURRENT_SOURCE_DIR}/cmake/hip-bundle-runtime.cmake")
+endif()
