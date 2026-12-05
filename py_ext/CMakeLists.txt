@@ -28,4 +28,19 @@ set_target_properties(_psz_comp PROPERTIES
   INSTALL_RPATH "${CMAKE_BINARY_DIR};${CMAKE_BINARY_DIR}/utils;${CMAKE_BINARY_DIR}/codec/hf;${CMAKE_BINARY_DIR}/codec/fzg"
   INSTALL_RPATH_USE_LINK_PATH TRUE)
 
-install(TARGETS _psz_comp LIBRARY DESTINATION psz)
+install(TARGETS _psz_comp LIBRARY DESTINATION psz COMPONENT psz_python)
+
+if(PSZ_BACKEND STREQUAL "HIP" OR PSZ_BACKEND STREQUAL "hip")
+  if(NOT BUILD_SHARED_LIBS)
+    # The cuSZ libraries are linked in; the ROCm runtime is loaded from the
+    # ROCm Python packages by psz/_hip_runtime.py.
+    set_target_properties(_psz_comp PROPERTIES
+      INSTALL_RPATH ""
+      INSTALL_RPATH_USE_LINK_PATH FALSE)
+    if(NOT WIN32)
+      target_link_options(_psz_comp PRIVATE
+        "$<$<OR:$<LINK_LANG_AND_ID:HIP,Clang>,$<LINK_LANG_AND_ID:CXX,Clang>>:-fno-rtlib-add-rpath>")
+    endif()
+  endif()
+  install(FILES hip/_hip_runtime.py DESTINATION psz COMPONENT psz_python)
+endif()

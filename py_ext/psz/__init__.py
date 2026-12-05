@@ -3,6 +3,13 @@
 import math
 import warnings
 
+try:
+    from . import _hip_runtime
+except ImportError:
+    pass
+else:
+    _hip_runtime.preload()
+
 import cupy as cp
 
 from . import _psz_comp
