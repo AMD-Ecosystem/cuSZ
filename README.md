@@ -51,7 +51,7 @@ make -j
 make install
 ```
 
-For AMD GPUs, the HIP backend builds with ROCm 7.2 onward and the same CMake. The build targets the GPUs found on the build machine; `-DCMAKE_HIP_ARCHITECTURES=".."` (e.g., `gfx942`) selects other targets.
+For AMD GPUs, the HIP backend builds with ROCm and the same CMake. The build targets the GPUs found on the build machine; `-DCMAKE_HIP_ARCHITECTURES=".."` (e.g., `gfx942`) selects other targets, and `-DPSZ_HIP_ALL_TARGETS=on` selects every GPU that the ROCm distribution lists in its `share/therock/dist_info.json`.
 
 ```bash
 cmake .. \
@@ -62,7 +62,7 @@ cmake .. \
 make -j
 ```
 
-Prebuilt ROCm 10.2 packages of this release are attached to the [v0.19.1+rocm10.2.0 release](https://github.com/AMD-Ecosystem/cuSZ/releases/tag/v0.19.1%2Brocm10.2.0). The C++ archives (`cusz-0.19.1+rocm10.2.0-linux-x86_64.tar.xz`, `cusz-0.19.1+rocm10.2.0-windows-x86_64.zip`) hold the `make install` tree, that is the `cusz` executable, headers, libraries and CMake package files, together with the ROCm runtime they load, so `bin/cusz` runs without a ROCm installation. They cover every GPU that ROCm 10.2 supports on each OS. The same tree comes from a source build configured with `-DPSZ_HIP_BUNDLE_RUNTIME=ON`, which copies that runtime into the install prefix.
+Prebuilt packages for AMD GPUs are attached to the [releases of the AMD-Ecosystem/cuSZ fork](https://github.com/AMD-Ecosystem/cuSZ/releases). A release can carry packages for several ROCm versions, and each file name says which one: `cusz-<version>+rocm<X.Y>.amd<revision>-<os>-x86_64.tar.xz` (`.zip` on Windows). The release notes give the exact download and install commands. These C++ archives hold the `make install` tree, that is the `cusz` executable, headers, libraries and CMake package files, together with the ROCm runtime they load, so `bin/cusz` runs without a ROCm installation. They cover every GPU that their ROCm version supports on the OS and carry the license files of cuSZ, LC and the bundled ROCm components. The same tree comes from a source build configured with `-DPSZ_HIP_BUNDLE_RUNTIME=on`, and `cmake --build . --target package` then writes the archive under that name.
 
 [The wiki page](https://github.com/szcompressor/cuSZ/wiki/Build-and-Install) also lists the recommended GCC and Clang combinations.
 
@@ -72,15 +72,7 @@ Prebuilt ROCm 10.2 packages of this release are attached to the [v0.19.1+rocm10.
 The `psz` pybinding (using [nanobind](https://github.com/wjakob/nanobind)) works on [CuPy](https://cupy.dev) arrays. The build-install process, `CUDAARCHS="<sm>" pip install -e py_ext --no-build-isolation` (also see [the wiki page](https://github.com/szcompressor/cuSZ/wiki/Build-and-Install#python-binding)), implicitly requires the same as the previous section in the C++ part. In addition, the sample 
  [`example/src/demo_py.ipynb`](example/src/demo_py.ipynb) walks through the basic use of the pybinding. 
 
-For AMD GPUs, the release above also carries `psz` wheels for ROCm 10.2 (Python 3.10 to 3.14, Linux and Windows x86-64). They depend on the ROCm Python packages, which come from AMD's package index:
-
-```bash
-pip install "psz==0.19.1+rocm10.2.0" \
-    --find-links https://github.com/AMD-Ecosystem/cuSZ/releases/expanded_assets/v0.19.1%2Brocm10.2.0 \
-    --extra-index-url https://stable.repo.amd.com/rocm/whl-next/
-```
-
-CuPy is not pulled in automatically; for ROCm 10.2 install `cupy-rocm-10-2`, or, until that package is published, build CuPy from source from [its ROCm 10.2 branch](https://github.com/ROCm/cupy/tree/moat-port). A wheel of this source builds with `PSZ_BACKEND=HIP pip wheel ./py_ext --no-build-isolation`, run with the ROCm compilers selected (`CC`, `CXX` and `HIPCXX` set to `amdclang`/`amdclang++`) and `CMAKE_PREFIX_PATH` set to the ROCm root.
+For AMD GPUs, the releases above also carry `psz` wheels (Python 3.10 to 3.14, Linux and Windows x86-64), named `psz-<version>+rocm<X.Y>.amd<revision>-...whl` after the ROCm version they are built for. Each depends on the `rocm` Python package of that ROCm version, which comes from AMD's package index (`https://stable.repo.amd.com/rocm/whl-next/`); the release notes give the install command. CuPy is not pulled in automatically; install the ROCm CuPy for the same ROCm version (`cupy-rocm-<X>-<Y>`), or, until that package is published, build CuPy from source from [its ROCm branch](https://github.com/ROCm/cupy/tree/moat-port). A wheel of this source builds with `PSZ_BACKEND=HIP pip wheel ./py_ext --no-build-isolation`, run with the ROCm compilers selected (`CC`, `CXX` and `HIPCXX` set to `amdclang`/`amdclang++`) and `CMAKE_PREFIX_PATH` set to the ROCm root; the wheel's version and its `rocm` requirement name the ROCm version found there.
 
 ```python
 from psz import compress_init, decompress_init
