@@ -43,15 +43,4 @@ cmake.define.CMAKE_POSITION_INDEPENDENT_CODE = "ON"
 cmake.define.PSZ_BUILD_EXAMPLES = "OFF"
 cmake.define.BUILD_TESTING = "OFF"
 cmake.define.CMAKE_HIP_FLAGS = "--offload-compress"
-
-[[tool.scikit-build.overrides]]
-if.env.PSZ_BACKEND = "^(HIP|hip)$"
-if.platform-system = "^linux"
-inherit.cmake.define = "append"
-cmake.define.CMAKE_HIP_ARCHITECTURES = "gfx908;gfx90a;gfx942;gfx950;gfx1010;gfx1011;gfx1012;gfx1030;gfx1031;gfx1032;gfx1033;gfx1034;gfx1035;gfx1036;gfx1100;gfx1101;gfx1102;gfx1103;gfx1150;gfx1151;gfx1152;gfx1153;gfx1200;gfx1201;gfx1250"
-
-[[tool.scikit-build.overrides]]
-if.env.PSZ_BACKEND = "^(HIP|hip)$"
-if.platform-system = "^win32"
-inherit.cmake.define = "append"
-cmake.define.CMAKE_HIP_ARCHITECTURES = "gfx908;gfx90a;gfx1010;gfx1011;gfx1012;gfx1030;gfx1031;gfx1032;gfx1033;gfx1034;gfx1035;gfx1036;gfx1100;gfx1101;gfx1102;gfx1103;gfx1150;gfx1151;gfx1152;gfx1153;gfx1200;gfx1201"
+cmake.define.PSZ_HIP_ALL_TARGETS = "ON"
