@@ -3,8 +3,8 @@
 # Linux they keep their layout below the ROCm library directory, so their own
 # $ORIGIN rpaths (rocm_sysdeps/lib) still resolve; on Windows they go beside
 # the executable. The license files of the bundled ROCm components, and of the
-# ROCm headers compiled into the libraries, go to licenses/, together with each
-# folder of PSZ_EXTRA_LICENSE_DIR that ROCm did not supply under the same name.
+# ROCm headers compiled into the libraries, go to licenses/, together with a
+# folder for each subfolder of PSZ_EXTRA_LICENSE_DIR (see below).
 
 set(_root "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}")
 get_filename_component(_rocm_dir "${PSZ_ROCM_RUNTIME}" DIRECTORY)
@@ -111,13 +111,11 @@ foreach(_name IN LISTS _bundled)
   list(APPEND _components "${_c}")
 endforeach()
 list(REMOVE_DUPLICATES _components)
-set(_rocm_licenses "")
 foreach(_c IN LISTS _components)
   set(_found FALSE)
   foreach(_d IN LISTS _doc_dirs)
     if(IS_DIRECTORY "${_d}/${_c}")
       file(COPY "${_d}/${_c}" DESTINATION "${_root}/licenses")
-      list(APPEND _rocm_licenses "${_c}")
       set(_found TRUE)
       break()
     endif()
@@ -132,13 +130,24 @@ foreach(_d IN LISTS _doc_dirs)
     break()
   endif()
 endforeach()
+# For each subfolder <name> of PSZ_EXTRA_LICENSE_DIR: if the ROCm root has a
+# license folder of the same name in share/doc/<name> or
+# lib/rocm_sysdeps/share/doc/<name>, that folder is copied instead of ours;
+# otherwise ours is. A name already present in licenses/ is never overwritten.
 if(PSZ_EXTRA_LICENSE_DIR)
   file(GLOB _extra LIST_DIRECTORIES true "${PSZ_EXTRA_LICENSE_DIR}/*")
   foreach(_e IN LISTS _extra)
     get_filename_component(_c "${_e}" NAME)
-    list(FIND _rocm_licenses "${_c}" _i)
-    if(IS_DIRECTORY "${_e}" AND _i EQUAL -1)
-      file(COPY "${_e}" DESTINATION "${_root}/licenses")
+    if(NOT IS_DIRECTORY "${_e}" OR EXISTS "${_root}/licenses/${_c}")
+      continue()
     endif()
+    set(_src "${_e}")
+    foreach(_d "${PSZ_ROCM_ROOT}/share/doc" "${PSZ_ROCM_ROOT}/lib/rocm_sysdeps/share/doc")
+      if(IS_DIRECTORY "${_d}/${_c}")
+        set(_src "${_d}/${_c}")
+        break()
+      endif()
+    endforeach()
+    file(COPY "${_src}" DESTINATION "${_root}/licenses")
   endforeach()
 endif()
