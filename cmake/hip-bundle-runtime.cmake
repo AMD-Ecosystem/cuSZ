@@ -3,7 +3,8 @@
 # Linux they keep their layout below the ROCm library directory, so their own
 # $ORIGIN rpaths (rocm_sysdeps/lib) still resolve; on Windows they go beside
 # the executable. The license files of the bundled ROCm components, and of the
-# ROCm headers compiled into the libraries, go to licenses/.
+# ROCm headers compiled into the libraries, go to licenses/, together with each
+# folder of PSZ_EXTRA_LICENSE_DIR that ROCm did not supply under the same name.
 
 set(_root "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}")
 get_filename_component(_rocm_dir "${PSZ_ROCM_RUNTIME}" DIRECTORY)
@@ -110,11 +111,13 @@ foreach(_name IN LISTS _bundled)
   list(APPEND _components "${_c}")
 endforeach()
 list(REMOVE_DUPLICATES _components)
+set(_rocm_licenses "")
 foreach(_c IN LISTS _components)
   set(_found FALSE)
   foreach(_d IN LISTS _doc_dirs)
     if(IS_DIRECTORY "${_d}/${_c}")
       file(COPY "${_d}/${_c}" DESTINATION "${_root}/licenses")
+      list(APPEND _rocm_licenses "${_c}")
       set(_found TRUE)
       break()
     endif()
@@ -129,3 +132,13 @@ foreach(_d IN LISTS _doc_dirs)
     break()
   endif()
 endforeach()
+if(PSZ_EXTRA_LICENSE_DIR)
+  file(GLOB _extra LIST_DIRECTORIES true "${PSZ_EXTRA_LICENSE_DIR}/*")
+  foreach(_e IN LISTS _extra)
+    get_filename_component(_c "${_e}" NAME)
+    list(FIND _rocm_licenses "${_c}" _i)
+    if(IS_DIRECTORY "${_e}" AND _i EQUAL -1)
+      file(COPY "${_e}" DESTINATION "${_root}/licenses")
+    endif()
+  endforeach()
+endif()

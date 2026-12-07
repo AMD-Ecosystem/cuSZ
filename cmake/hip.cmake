@@ -43,6 +43,8 @@ include(CTest)
 # load next to them, found through $ORIGIN-relative rpaths (on Windows the DLLs
 # go beside the executable).
 option(PSZ_HIP_BUNDLE_RUNTIME "copy the ROCm runtime into the install tree" OFF)
+set(PSZ_HIP_EXTRA_LICENSE_DIR "" CACHE PATH
+  "with PSZ_HIP_BUNDLE_RUNTIME, a directory whose folders of license files for bundled libraries go to licenses/")
 if(PSZ_HIP_BUNDLE_RUNTIME AND NOT WIN32)
   set(CMAKE_INSTALL_RPATH "$ORIGIN/../${CMAKE_INSTALL_LIBDIR};$ORIGIN")
 endif()
@@ -386,6 +388,7 @@ if(PSZ_HIP_BUNDLE_RUNTIME)
     set(PSZ_INSTALL_RPATH \"$ORIGIN/../${CMAKE_INSTALL_LIBDIR}:$ORIGIN\")
     set(PSZ_ROCM_ROOT \"${PSZ_ROCM_ROOT}\")
     set(PSZ_ROCM_HEADER_COMPONENTS \"rocprim;rocthrust;hipcub\")
+    set(PSZ_EXTRA_LICENSE_DIR \"${PSZ_HIP_EXTRA_LICENSE_DIR}\")
   ")
   install(FILES LICENSE DESTINATION .)
   if(PSZ_ACTIVATE_LC)
