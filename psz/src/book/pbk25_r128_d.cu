@@ -1,8 +1,9 @@
-__constant__ unsigned char PBK25_R128_BOOK_d[] = {
+// The kernels read these tables as 32-bit words.
+__constant__ __align__(16) unsigned char PBK25_R128_BOOK_d[] = {
 #include "pbk25_r128_book.inc"
 };
 
-__constant__ unsigned char PBK25_R128_RVBK_d[] = {
+__constant__ __align__(16) unsigned char PBK25_R128_RVBK_d[] = {
 #include "pbk25_r128_rvbk.inc"
 };
 
