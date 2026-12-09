@@ -54,3 +54,9 @@ cmake.define.PSZ_BUILD_EXAMPLES = "OFF"
 cmake.define.BUILD_TESTING = "OFF"
 cmake.define.CMAKE_HIP_FLAGS = "--offload-compress"
 cmake.define.PSZ_HIP_ALL_TARGETS = "ON"
+
+# The Visual Studio generators, the default on Windows, cannot build HIP.
+[[tool.scikit-build.overrides]]
+if.env.PSZ_BACKEND = "^(HIP|hip)$"
+if.platform-system = "^win32$"
+cmake.args = ["-GNinja"]
