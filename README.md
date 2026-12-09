@@ -62,6 +62,8 @@ cmake .. \
 make -j
 ```
 
+On Windows, configure with `-G Ninja` (the Visual Studio generators cannot build HIP), the ROCm compilers from `lib/llvm/bin` of the ROCm root (`-DCMAKE_C_COMPILER=amdclang -DCMAKE_CXX_COMPILER=amdclang++ -DCMAKE_HIP_COMPILER=amdclang++`) and `CMAKE_PREFIX_PATH` set to the ROCm root, then build with `cmake --build .`.
+
 Prebuilt packages for AMD GPUs are attached to the [releases of the AMD-Ecosystem/cuSZ fork](https://github.com/AMD-Ecosystem/cuSZ/releases). A release can carry packages for several ROCm versions, and each file name says which one: `cusz-<version>+rocm<X.Y>.amd<revision>-<os>-x86_64.tar.xz` (`.zip` on Windows). The release notes give the exact download and install commands. These C++ archives hold the `make install` tree, that is the `cusz` executable, headers, libraries and CMake package files, together with the ROCm runtime they load, so `bin/cusz` runs without a ROCm installation. They cover every GPU that their ROCm version supports on the OS and carry the license files of cuSZ, LC and the bundled ROCm components. The same tree comes from a source build configured with `-DPSZ_HIP_BUNDLE_RUNTIME=on`, and `cmake --build . --target package` then writes the archive under that name. Some libraries the ROCm runtime depends on come without a license file; with `-DPSZ_HIP_EXTRA_LICENSE_DIR=<dir>`, each subfolder `<name>` of `<dir>` is copied into the tree's `licenses/`, unless the ROCm root has a license folder of the same name in `share/doc/<name>` or `lib/rocm_sysdeps/share/doc/<name>`, which is copied instead. A name already present in `licenses/` is never overwritten.
 
 [The wiki page](https://github.com/szcompressor/cuSZ/wiki/Build-and-Install) also lists the recommended GCC and Clang combinations.
