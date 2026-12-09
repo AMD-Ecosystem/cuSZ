@@ -20,6 +20,11 @@ if(WIN32)
   foreach(_lang C CXX HIP)
     set(CMAKE_${_lang}_USING_LINKER_DEFAULT "-fuse-ld=lld")
   endforeach()
+  # Windows looks for a DLL beside the executable that loads it, so the build
+  # tree's executables and DLLs share one directory, where the tests run them.
+  if(NOT CMAKE_RUNTIME_OUTPUT_DIRECTORY)
+    set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${PROJECT_BINARY_DIR}")
+  endif()
 endif()
 
 find_package(hip REQUIRED)

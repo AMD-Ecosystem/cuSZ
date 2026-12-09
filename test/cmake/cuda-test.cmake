@@ -47,17 +47,17 @@ endif()
 # functionality
 add_executable(zigzag src/test_zigzag_codec.cc)
 target_link_libraries(zigzag PRIVATE psz_cu_test_compile_settings)
-add_test(test_zigzag zigzag)
+add_test(NAME test_zigzag COMMAND zigzag)
 
 add_executable(module src/test_module.cc)
 target_link_libraries(module PRIVATE psz_cu_test_compile_settings PHF::phf_cu)
-add_test(test_module module)
+add_test(NAME test_module COMMAND module)
 
 # Level-1 subroutine
 add_executable(l1_compact src/test_l1_compact.cu)
 target_link_libraries(l1_compact PRIVATE psz_cu_compile_settings
   psz_cu_test_compile_settings PORTABLE::testutils)
-add_test(test_l1_compact l1_compact)
+add_test(NAME test_l1_compact COMMAND l1_compact)
 
 # Level-2 kernel (template; unit tests)
 # tune_histsp.cu.inl calls GPU_histogram_generic<T>(d_in,...) as a constructor
@@ -71,14 +71,14 @@ if(NOT PSZ_TEST_HIP)
     psz_seq_core
     cusz
   )
-  add_test(test_histsp_cu histsp_cu)
+  add_test(NAME test_histsp_cu COMMAND histsp_cu)
 endif()
 
 # Level-3 kernel with configuration (low-level API)
 add_executable(lrz_seq src/test_lrz.seq.cc)
 target_link_libraries(lrz_seq
   PRIVATE psz_cu_test_compile_settings psz_seq_core)
-add_test(test_lrz_seq lrz_seq)
+add_test(NAME test_lrz_seq COMMAND lrz_seq)
 
 add_executable(statfn src/test_statfn.cc)
 target_link_libraries(statfn
@@ -97,7 +97,7 @@ target_link_libraries(stat_identical1
   EVAL::stat_seq
   ${PSZ_TEST_GPU_RT}
 )
-add_test(test_stat_identical1 stat_identical1)
+add_test(NAME test_stat_identical1 COMMAND stat_identical1)
 
 add_executable(stat_identical2 src/test_identical2.cu)
 target_link_libraries(stat_identical2
@@ -109,7 +109,7 @@ target_link_libraries(stat_identical2
   EVAL::stat_seq
   ${PSZ_TEST_GPU_RT}
 )
-add_test(test_stat_identical2 stat_identical2)
+add_test(NAME test_stat_identical2 COMMAND stat_identical2)
 
 add_executable(stat_max_error src/test_max_error.cc)
 target_link_libraries(stat_max_error
@@ -121,7 +121,7 @@ target_link_libraries(stat_max_error
   EVAL::stat_seq
   ${PSZ_TEST_GPU_RT}
 )
-add_test(test_stat_max_error stat_max_error)
+add_test(NAME test_stat_max_error COMMAND stat_max_error)
 
 add_executable(mem_unique src/test_mem_unique.cu)
 target_link_libraries(mem_unique
@@ -131,7 +131,7 @@ target_link_libraries(mem_unique
   psz_cu_mem
   ${PSZ_TEST_GPU_RT}
 )
-add_test(test_mem_unique mem_unique)
+add_test(NAME test_mem_unique COMMAND mem_unique)
 
 add_executable(test_hfr src/test_hfr.cc)
 target_link_libraries(test_hfr
@@ -140,7 +140,7 @@ target_link_libraries(test_hfr
   PSZ::CUDA::phf
   ${PSZ_TEST_GPU_RT}
 )
-add_test(test_hf_revisit_altcode test_hfr)
+add_test(NAME test_hf_revisit_altcode COMMAND test_hfr)
 
 add_executable(test_iterative_reuse src/test_iterative_reuse.cc)
 set_source_files_properties(src/test_iterative_reuse.cc PROPERTIES LANGUAGE ${PSZ_TEST_GPU_LANG})
@@ -150,7 +150,7 @@ target_link_libraries(test_iterative_reuse
   cusz
   ${PSZ_TEST_GPU_RT}
 )
-add_test(test_iterative_reuse test_iterative_reuse)
+add_test(NAME test_iterative_reuse COMMAND test_iterative_reuse)
 set_tests_properties(test_iterative_reuse PROPERTIES RESOURCE_LOCK gpu)
 
 add_executable(test_single_symbol src/test_single_symbol.cc)
@@ -161,7 +161,7 @@ target_link_libraries(test_single_symbol
   cusz
   ${PSZ_TEST_GPU_RT}
 )
-add_test(test_single_symbol test_single_symbol)
+add_test(NAME test_single_symbol COMMAND test_single_symbol)
 set_tests_properties(test_single_symbol PROPERTIES RESOURCE_LOCK gpu)
 
 add_executable(test_hfd26_fused src/test_hfd26_fused.cc)
@@ -172,7 +172,7 @@ target_link_libraries(test_hfd26_fused
   PORTABLE::testutils
   ${PSZ_TEST_GPU_RT}
 )
-add_test(test_hfd26_fused_vs_two_kernel test_hfd26_fused)
+add_test(NAME test_hfd26_fused_vs_two_kernel COMMAND test_hfd26_fused)
 
 add_executable(test_hfserial src/test_hfserial.cc)
 target_link_libraries(test_hfserial
@@ -180,7 +180,7 @@ target_link_libraries(test_hfserial
   psz_cu_test_compile_settings
   PSZ::CUDA::phf
 )
-add_test(test_hf_cpu_serial_codebook test_hfserial)
+add_test(NAME test_hf_cpu_serial_codebook COMMAND test_hfserial)
 
 # GPU tests serialize via a named resource lock so `ctest -j N` doesn't
 # oversubscribe the device. Tests that touch only the host (zigzag, lrz_seq,
