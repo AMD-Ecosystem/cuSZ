@@ -2,9 +2,10 @@
 # the installed executables and libraries resolve into the install tree. On
 # Linux they keep their layout below the ROCm library directory, so their own
 # $ORIGIN rpaths (rocm_sysdeps/lib) still resolve; on Windows they go beside
-# the executable. The license files of the bundled ROCm components, and of the
-# ROCm headers compiled into the libraries, go to licenses/, together with a
-# folder for each subfolder of PSZ_EXTRA_LICENSE_DIR (see below).
+# the executable, with amd_comgr, which the HIP runtime loads. The license
+# files of the bundled ROCm components, and of the ROCm headers compiled into
+# the libraries, go to licenses/, together with a folder for each subfolder of
+# PSZ_EXTRA_LICENSE_DIR (see below).
 
 set(_root "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}")
 get_filename_component(_rocm_dir "${PSZ_ROCM_RUNTIME}" DIRECTORY)
@@ -54,6 +55,36 @@ if(NOT WIN32)
   foreach(_bin IN LISTS _exes _libs)
     file(RPATH_SET FILE "${_bin}" NEW_RPATH "${PSZ_INSTALL_RPATH}")
   endforeach()
+else()
+  # The system directory, where the display driver installs its own amdhip64
+  # and rocm_kpack, is searched before DIRECTORIES, so each dependency is
+  # bundled from the ROCm directory by name, wherever it resolved, and so is
+  # every DLL of the ROCm directory those copies import (their imports resolve
+  # beside them first). The HIP runtime loads amd_comgr at run time, so no
+  # import names it.
+  set(_from_rocm "")
+  foreach(_dep IN LISTS _deps _unresolved)
+    get_filename_component(_name "${_dep}" NAME)
+    if(EXISTS "${_rocm_dir}/${_name}")
+      list(APPEND _from_rocm "${_rocm_dir}/${_name}")
+    endif()
+  endforeach()
+  file(GLOB _comgr "${_rocm_dir}/amd_comgr*.dll")
+  list(APPEND _from_rocm ${_comgr})
+  set(_deps "")
+  if(_from_rocm)
+    string(REGEX REPLACE "([][+.*?()^$|\\])" "\\\\\\1" _rocm_re "${_rocm_dir}")
+    file(GET_RUNTIME_DEPENDENCIES
+      LIBRARIES ${_from_rocm}
+      DIRECTORIES "${_rocm_dir}"
+      PRE_EXCLUDE_REGEXES "^api-ms-" "^ext-ms-"
+      POST_INCLUDE_REGEXES "^${_rocm_re}/"
+      POST_EXCLUDE_REGEXES "."
+      RESOLVED_DEPENDENCIES_VAR _deps
+    )
+  endif()
+  list(APPEND _deps ${_from_rocm})
+  list(REMOVE_DUPLICATES _deps)
 endif()
 
 get_filename_component(_bundle_real "${_bundle_dir}" REALPATH)
