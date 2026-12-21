@@ -51,6 +51,8 @@ make -j
 make install
 ```
 
+With `-DPSZ_BACKEND=HIP`, the build targets the GPUs found on the build machine unless `-DCMAKE_HIP_ARCHITECTURES=".."` (for CMake) or `HIPARCHS=` (in shell) is given. On Windows, configure with `-G Ninja` (the Visual Studio generators cannot build HIP), the ROCm compilers from `lib/llvm/bin` of the ROCm root (`-DCMAKE_C_COMPILER=amdclang -DCMAKE_CXX_COMPILER=amdclang++ -DCMAKE_HIP_COMPILER=amdclang++`) and `CMAKE_PREFIX_PATH` set to the ROCm root, then build with `cmake --build .`.
+
 [The wiki page](https://github.com/szcompressor/cuSZ/wiki/Build-and-Install) also lists the recommended GCC and Clang combinations.
 
 
