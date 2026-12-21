@@ -1,9 +1,9 @@
 # Included before project() for the HIP backend. With no CMAKE_HIP_ARCHITECTURES
-# (or HIPARCHS) given, CMake builds for the GPUs that rocm_agent_enumerator
-# reports, which ROCm on Windows does not have; there, amdgpu-arch beside the
-# HIP compiler reports them.
+# given, CMake builds for the GPUs that rocm_agent_enumerator reports, which
+# ROCm on Windows does not have; there, amdgpu-arch beside the HIP compiler
+# reports them.
 
-if(WIN32 AND NOT DEFINED CMAKE_HIP_ARCHITECTURES AND NOT DEFINED ENV{HIPARCHS})
+if(WIN32 AND NOT DEFINED CMAKE_HIP_ARCHITECTURES)
   set(_hints "")
   foreach(_compiler "${CMAKE_HIP_COMPILER}" "$ENV{HIPCXX}")
     if(_compiler)
